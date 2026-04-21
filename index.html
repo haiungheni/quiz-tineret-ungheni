@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Молодежный Квиз - Унгены</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&display=swap');
+
+        :root {
+            --primary: #1a2a6c;
+            --secondary: #b21f1f;
+            --accent: #fdbb2d;
+            --text: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        header {
+            text-align: center;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 10;
+            position: relative;
+        }
+
+        /* Логотип Центра */
+        .header-logo {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            transform: translateY(-50%);
+            height: 55px;
+            object-fit: contain;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.5));
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        header p {
+            margin: 5px 0 0 0;
+            font-size: 1.1rem;
+            color: #eeeeee;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            padding: 2vw;
+            gap: 2vw;
+            height: calc(100vh - 100px);
+        }
+
+        .quiz-area {
+            flex: 2.5;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            background: var(--bg-glass);
+            border-radius: 25px;
+            padding: 3vw;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .quiz-top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .quiz-center-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            position: relative; /* Добавлено для абсолютного позиционирования ответа */
+        }
+
+        #round-indicator {
+            font-size: clamp(1rem, 1.5vw, 1.8rem);
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px solid rgba(255,255,255,0.3);
+            text-align: left;
+        }
+
+        /* Правая панель для рейтинга и команд (Адаптация под 4K) */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 350px;
+        }
+
+        .leaderboard-panel {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .leaderboard-panel h3 {
+            margin: 0 0 12px 0;
+            color: #ffd700;
+            text-transform: uppercase;
+            font-size: clamp(1rem, 1.2vw, 1.8rem);
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 8px;
+        }
+        
+        .leaderboard-panel ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .leaderboard-panel li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            font-size: clamp(1rem, 1.2vw, 1.5rem);
+            font-weight: bold;
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+        }
+        
+        .leaderboard-panel li:last-child { border-bottom: none; }
+        .leaderboard-panel .rank { color: #a8ff78; margin-right: 12px; font-size: clamp(0.9rem, 1vw, 1.3rem);}
+        .leaderboard-panel .name { flex-grow: 1; text-align: left; }
+        .leaderboard-panel .pts { color: #ffd700; margin-left: 12px; font-size: clamp(1.1rem, 1.3vw, 1.8rem); }
+
+        #status-message {
+            font-size: clamp(1.2rem, 1.8vw, 2.5rem);
+            color: #ffd700;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: rgba(0,0,0,0.5);
+            padding: 8px 20px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        #question-text {
+            font-size: clamp(2rem, 3.5vw, 4.5rem);
+            font-weight: 800;
+            margin-top: 0;
+            margin-bottom: 30px;
+            line-height: 1.3;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            animation: fadeIn 0.8s ease-in-out;
+            max-width: 95%;
+        }
+
+        /* Обёртка для ответа, чтобы он был поверх вопроса */
+        #answer-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none; /* flex когда активен */
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+
+        #answer-text {
+            font-size: clamp(1.8rem, 2.5vw, 3.5rem);
+            color: #1a2a6c; /* Темно-синий цвет для лучшего контраста на белом */
+            font-weight: 800;
+            background: rgba(255,255,255,0.95);
+            padding: 30px 50px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            text-shadow: none;
+            max-width: 95%;
+            text-align: center;
+            border: 4px solid #ffd700;
+        }
+
+        .controls {
+            margin-top: auto;
+            display: flex;
+            gap: 1.5vw;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 1vw 2vw;
+            font-size: clamp(1rem, 1.2vw, 1.8rem);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn-prev { background: linear-gradient(to right, #606c88, #3f4c6b); color: white; }
+        .btn-answer { background: linear-gradient(to right, #ff4b2b, #ff416c); color: white; }
+        .btn-next { background: linear-gradient(to right, #38ef7d, #11998e); color: white; }
+
+        button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        button:active { transform: translateY(2px); }
+
+        .teams-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 15px;
+            flex: 1; /* Заполняет оставшееся пространство под рейтингом */
+        }
+
+        .team-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 4px solid rgba(255,255,255,0.1);
+            transition: all 0.2s ease;
+            position: relative;
+            backdrop-filter: blur(10px);
+            padding: 10px; 
+        }
+
+        .team-card.buzzed {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.2);
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.6);
+            animation: pulseBuzzer 1s infinite;
+            z-index: 5;
+        }
+
+        .team-name { 
+            font-size: clamp(1.2rem, 1.5vw, 2rem); 
+            font-weight: 800; 
+            margin-bottom: 0px;
+            color: #eee;
+            text-align: center;
+        }
+
+        .team-score { 
+            font-size: clamp(2.5rem, 3.5vw, 4.5rem); 
+            color: #ffd700; 
+            font-weight: 800; 
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+            margin: 5px 0;
+        }
+
+        .score-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        /* Супер-маленькие кнопки для баллов */
+        .add-point, .remove-point {
+            padding: 4px 10px;
+            font-size: clamp(0.8rem, 1vw, 1.2rem);
+            font-weight: 800;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            color: white;
+            min-width: 40px;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .add-point { background: #4caf50; }
+        .remove-point { background: #f44336; }
+        .add-point:hover, .remove-point:hover { transform: scale(1.1); }
+
+        .buzzer-instruction {
+            position: absolute;
+            top: 8px; 
+            right: 12px;
+            font-size: clamp(0.6rem, 0.8vw, 1rem);
+            color: rgba(255,255,255,0.4);
+            font-weight: 700;
+        }
+
+        /* --- Стили для стартового экрана --- */
+        .start-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .start-box {
+            background: var(--bg-glass);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            width: 80%;
+            max-width: 500px;
+            position: relative;
+        }
+        .start-logo {
+            height: 70px;
+            margin-bottom: 20px;
+        }
+        .team-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .team-inputs input {
+            padding: 12px;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255,255,255,0.9);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: bold;
+            text-align: center;
+            outline: none;
+        }
+        .btn-start {
+            background: linear-gradient(to right, #fdbb2d, #ff416c);
+            color: white;
+            font-size: 1.5rem;
+            padding: 15px 40px;
+            width: 100%;
+        }
+        .quiz-screen-wrapper {
+            display: none; 
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* --- ПОДИУМ ПОБЕДИТЕЛЕЙ --- */
+        #podium-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: calc(100vh - 100px);
+            position: relative;
+            z-index: 15;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .podium-title {
+            font-size: 4rem;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255,215,0,0.5);
+            margin-bottom: 50px;
+            animation: bounceIn 1s;
+        }
+
+        .podium-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 20px;
+            height: 350px;
+        }
+
+        .podium-place {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 180px;
+            animation: fadeIn 1s ease-in-out forwards;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .podium-place.second { animation-delay: 0.5s; }
+        .podium-place.first { animation-delay: 1s; width: 200px; }
+        .podium-place.third { animation-delay: 0s; }
+
+        .podium-step {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.8);
+            border-radius: 15px 15px 0 0;
+            box-shadow: inset 0 -10px 20px rgba(0,0,0,0.3), 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .step-1 { background: linear-gradient(135deg, #FFD700, #FDB931); height: 250px; border: 2px solid #FFF8DC;}
+        .step-2 { background: linear-gradient(135deg, #E0E0E0, #9E9E9E); height: 180px; border: 2px solid #F5F5F5;}
+        .step-3 { background: linear-gradient(135deg, #CD7F32, #A0522D); height: 120px; border: 2px solid #E9967A;}
+
+        .podium-name {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+            word-wrap: break-word;
+            width: 100%;
+        }
+
+        .podium-score-text {
+            font-size: 1.5rem;
+            color: #a8ff78;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.5);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            z-index: 1000;
+            opacity: 0;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { opacity: 1; transform: translateY(-10vh) rotate(0deg); }
+            100% { opacity: 1; transform: translateY(110vh) rotate(720deg); }
+        }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+        @keyframes pulseBuzzer { 
+            0% { box-shadow: 0 0 20px #00ff88; } 
+            50% { box-shadow: 0 0 50px #00ff88; } 
+            100% { box-shadow: 0 0 20px #00ff88; } 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Стартовый экран -->
+    <div id="start-screen" class="start-screen">
+        <div class="start-box">
+            <!-- Логотип на стартовом экране тоже -->
+            <img src="alb_Centru_nou.png" alt="Logo" class="start-logo" onerror="this.style.display='none'">
+            <h1>🌟 Настройка игры 🌟</h1>
+            <p>Введите названия команд:</p>
+            <div class="team-inputs">
+                <input type="text" id="input-team1" placeholder="Команда 1" value="Roșu">
+                <input type="text" id="input-team2" placeholder="Команда 2" value="Albastru">
+                <input type="text" id="input-team3" placeholder="Команда 3" value="Violet">
+                <input type="text" id="input-team4" placeholder="Команда 4" value="Negru">
+            </div>
+            <button class="btn-start" onclick="startGame()">Начать Квиз 🚀</button>
+        </div>
+    </div>
+
+    <!-- Основной экран игры (скрыт по умолчанию) -->
+    <div id="quiz-screen-wrapper" class="quiz-screen-wrapper">
+        <header>
+            <img src="alb_Centru_nou.png" alt="CRTU Logo" class="header-logo" onerror="this.style.display='none'">
+            <h1>🌟 Добро пожаловать! 🌟</h1>
+            <p>Районный Молодежный Центр Унгены</p>
+        </header>
+
+        <!-- Контейнер для Квиза -->
+        <div class="main-container" id="game-container">
+            <!-- Левая часть: Экран с вопросами -->
+            <div class="quiz-area">
+                
+                <div class="quiz-top-bar">
+                    <div id="round-indicator">
+                        Раунд 1 <br>
+                        <span id="q-counter" style="font-size:0.7em; opacity:0.9; text-transform:none;">Вопрос 1 из 20</span>
+                    </div>
+                </div>
+
+                <div class="quiz-center-content">
+                    <div id="status-message">Ждем нажатия кнопки...</div>
+                    <div id="question-text">Загрузка...</div>
+                    
+                    <!-- Обёртка для ответа -->
+                    <div id="answer-wrapper">
+                        <div id="answer-text">Ответ будет здесь</div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn-prev" onclick="prevQuestion()">⬅ Предыдущий</button>
+                    <button class="btn-answer" onclick="showAnswer()">👁️ Показать ответ</button>
+                    <button class="btn-next" id="btn-next" onclick="nextQuestion()">Следующий ➡</button>
+                </div>
+            </div>
+
+            <!-- Правая часть: Рейтинг + Команды -->
+            <div class="right-panel">
+                
+                <!-- Рейтинг перемещен сюда -->
+                <div id="leaderboard" class="leaderboard-panel">
+                    <h3>🏆 Рейтинг</h3>
+                    <ul id="leaderboard-list">
+                        <!-- Заполняется через JS -->
+                    </ul>
+                </div>
+
+                <div class="teams-area">
+                    <!-- Команда 1 -->
+                    <div class="team-card" id="team1">
+                        <span class="buzzer-instruction">Кнопка "1"</span>
+                        <div class="team-name">Команда 1</div>
+                        <div class="team-score" id="score1">0</div>
+                        <div class="score-controls">
+                            <button class="remove-point" onclick="removePoint(1)">-1</button>
+                            <button class="add-point" onclick="addPoint(1)">+1</button>
+                        </div>
+                    </div>
+                    <!-- Команда 2 -->
+                    <div class="team-card" id="team2">
+                        <span class="buzzer-instruction">Кнопка "2"</span>
+                        <div class="team-name">Команда 2</div>
+                        <div class="team-score" id="score2">0</div>
+                        <div class="score-controls">
+                            <button class="remove-point" onclick="removePoint(2)">-1</button>
+                            <button class="add-point" onclick="addPoint(2)">+1</button>
+                        </div>
+                    </div>
+                    <!-- Команда 3 -->
+                    <div class="team-card" id="team3">
+                        <span class="buzzer-instruction">Кнопка "3"</span>
+                        <div class="team-name">Команда 3</div>
+                        <div class="team-score" id="score3">0</div>
+                        <div class="score-controls">
+                            <button class="remove-point" onclick="removePoint(3)">-1</button>
+                            <button class="add-point" onclick="addPoint(3)">+1</button>
+                        </div>
+                    </div>
+                    <!-- Команда 4 -->
+                    <div class="team-card" id="team4">
+                        <span class="buzzer-instruction">Кнопка "4"</span>
+                        <div class="team-name">Команда 4</div>
+                        <div class="team-score" id="score4">0</div>
+                        <div class="score-controls">
+                            <button class="remove-point" onclick="removePoint(4)">-1</button>
+                            <button class="add-point" onclick="addPoint(4)">+1</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ПОДИУМ ПОБЕДИТЕЛЕЙ (Скрыт во время игры) -->
+        <div id="podium-screen">
+            <h1 class="podium-title">🏆 ПОБЕДИТЕЛИ 🏆</h1>
+            <div class="podium-container">
+                <!-- 2 Место -->
+                <div class="podium-place second">
+                    <div class="podium-name" id="podium-2-name">Команда</div>
+                    <div class="podium-score-text" id="podium-2-score">0 очков</div>
+                    <div class="podium-step step-2">2</div>
+                </div>
+                <!-- 1 Место -->
+                <div class="podium-place first">
+                    <div class="podium-name" id="podium-1-name">Команда</div>
+                    <div class="podium-score-text" id="podium-1-score">0 очков</div>
+                    <div class="podium-step step-1">1</div>
+                </div>
+                <!-- 3 Место -->
+                <div class="podium-place third">
+                    <div class="podium-name" id="podium-3-name">Команда</div>
+                    <div class="podium-score-text" id="podium-3-score">0 очков</div>
+                    <div class="podium-step step-3">3</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 40px;">
+                <button class="btn-prev" onclick="location.reload()">🔄 Начать заново</button>
+            </div>
+        </div>
+
+    </div> <!-- Конец quiz-screen-wrapper -->
+
+    <!-- Звуки -->
+    <audio id="buzzSound" src="https://assets.mixkit.co/active_storage/sfx/2018/2018-preview.mp3"></audio>
+    <audio id="correctSound" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+
+    <script>
+        // База из 20 вопросов, разделенная на два раунда
+        const questions = [
+            { round: 1, q: "В каком возрасте молодые люди могут стать бенефициарами нашего Молодежного Центра Унгены?", a: "От 14 до 35 лет 🎓" },
+            { round: 1, q: "Сколько стоит участие в тренингах, семинарах и программах Молодежного Центра?", a: "Бесплатно! (0 лей) 💸" },
+            { round: 1, q: "Как называется уютное пространство в центре, где молодежь может поиграть в настольные игры и пообщаться?", a: "Зона отдыха (Safe Space) 🛋️🎲" },
+            { round: 1, q: "Какое направление деятельности дает молодежи возможность организовывать мероприятия и помогать обществу?", a: "Волонтерство 🤝" },
+            { round: 1, q: "Кто является главным партнером Районного Молодежного Центра на местном уровне?", a: "Районный Совет Унгены 🏛️" },
+            { round: 1, q: "Какая программа помогает молодым людям в профориентации и выборе будущей профессии?", a: "Ориентация на рынке труда 💼" },
+            { round: 1, q: "Выдаются ли официальные документы волонтерам после определенного количества часов работы?", a: "Да, Волонтерская книжка 📘" },
+            { round: 1, q: "Могут ли молодые люди прийти в центр просто чтобы сделать домашнее задание в тишине?", a: "Да, конечно! У нас есть рабочие зоны 💻" },
+            { round: 1, q: "Организует ли центр выездные мероприятия в селах района Унгены?", a: "Да, Мобильная работа с молодежью 🚐" },
+            { round: 1, q: "Какой цвет преобладает в официальном логотипе Молодежных Центров Молдовы?", a: "Оранжевый (и синий) 🟠🔵" },
+            
+            { round: 2, q: "Как называется структура самоуправления, представляющая интересы молодежи в районе?", a: "Районный Совет Молодежи 🗣️" },
+            { round: 2, q: "В каком месяце традиционно празднуется Национальный День Молодежи в Молдове?", a: "Второе воскресенье Ноября 🍂" },
+            { round: 2, q: "Как называется программа финансирования инициатив местных молодежных групп?", a: "Программа местных грантов 💰" },
+            { round: 2, q: "Что означает аббревиатура CRTU?", a: "Centrul Raional de Tineret Ungheni 🏢" },
+            { round: 2, q: "Какие навыки в первую очередь развиваются через неформальное образование в нашем центре?", a: "Soft skills (коммуникация, лидерство) 🧠" },
+            { round: 2, q: "Как называется известная международная программа обмена, о которой часто информируют в центре?", a: "Erasmus+ 🌍" },
+            { round: 2, q: "Какая социальная сеть наиболее популярна для информирования молодежи о наших мероприятиях?", a: "Instagram / Facebook 📱" },
+            { round: 2, q: "Может ли группа инициативной молодежи организовать свой собственный клуб по интересам на базе центра?", a: "Да, центр предоставляет поддержку 🎨" },
+            { round: 2, q: "Проводятся ли в центре спортивные, экологические или туристические акции для молодежи?", a: "Да, регулярно! 🚴‍♂️🌳" },
+            { round: 2, q: "Какова наша главная цель по отношению к молодым людям в Унгенах?", a: "Расширение прав и возможностей (Empowerment) 🚀" }
+        ];
+
+        let currentQIndex = 0;
+        let isBuzzed = false;
+        
+        let teamsData = [
+            { id: 1, name: "Roșu", score: 0 },
+            { id: 2, name: "Albastru", score: 0 },
+            { id: 3, name: "Violet", score: 0 },
+            { id: 4, name: "Negru", score: 0 }
+        ];
+
+        const questionEl = document.getElementById('question-text');
+        const answerEl = document.getElementById('answer-text');
+        const answerWrapper = document.getElementById('answer-wrapper');
+        const statusEl = document.getElementById('status-message');
+        const roundEl = document.getElementById('round-indicator');
+        const buzzSound = document.getElementById('buzzSound');
+        const correctSound = document.getElementById('correctSound');
+        const btnNext = document.getElementById('btn-next');
+
+        function loadQuestion() {
+            isBuzzed = false;
+            
+            questionEl.style.animation = 'none';
+            questionEl.offsetHeight; 
+            questionEl.style.animation = null;
+
+            const currentQ = questions[currentQIndex];
+            const totalQ = questions.length;
+            const qNum = currentQIndex + 1;
+            
+            roundEl.innerHTML = `Раунд ${currentQ.round} <br><span id="q-counter" style="font-size:0.7em; opacity:0.9; text-transform:none;">Вопрос ${qNum} из ${totalQ}</span>`;
+            
+            if(currentQ.round === 1) {
+                roundEl.style.background = "rgba(255, 255, 255, 0.2)";
+                roundEl.style.color = "white";
+            } else {
+                roundEl.style.background = "rgba(253, 187, 45, 0.8)";
+                roundEl.style.color = "black";
+            }
+
+            questionEl.innerText = currentQ.q;
+            answerWrapper.style.display = 'none';
+            
+            statusEl.innerText = "⏳ Ждем нажатия...";
+            statusEl.style.background = "rgba(0,0,0,0.5)";
+            statusEl.style.color = "#ffd700";
+
+            document.querySelectorAll('.team-card').forEach(card => card.classList.remove('buzzed'));
+
+            // Меняем текст кнопки на последнем вопросе
+            if (currentQIndex === questions.length - 1) {
+                btnNext.innerText = "Показать победителей 🏆";
+                btnNext.style.background = "linear-gradient(to right, #fdbb2d, #ff416c)";
+            } else {
+                btnNext.innerText = "Следующий ➡";
+                btnNext.style.background = "linear-gradient(to right, #38ef7d, #11998e)";
+            }
+        }
+
+        function showAnswer() {
+            answerEl.innerText = questions[currentQIndex].a;
+            answerWrapper.style.display = 'flex';
+            correctSound.play();
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < questions.length - 1) {
+                currentQIndex++;
+                loadQuestion();
+            } else {
+                // Конец игры -> Переход к подиуму
+                showPodium();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQIndex > 0) {
+                currentQIndex--;
+                loadQuestion();
+            }
+        }
+
+        function startGame() {
+            for (let i = 1; i <= 4; i++) {
+                let name = document.getElementById(`input-team${i}`).value || `Команда ${i}`;
+                teamsData[i-1].name = name;
+                document.querySelector(`#team${i} .team-name`).innerText = name;
+            }
+            
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('quiz-screen-wrapper').style.display = 'flex';
+            
+            updateLeaderboard();
+            loadQuestion();
+        }
+
+        function updateLeaderboard() {
+            const listEl = document.getElementById('leaderboard-list');
+            listEl.innerHTML = '';
+            
+            let sortedTeams = [...teamsData].sort((a, b) => b.score - a.score);
+            
+            sortedTeams.forEach((team, index) => {
+                let li = document.createElement('li');
+                li.innerHTML = `<span class="rank">#${index + 1}</span> <span class="name">${team.name}</span> <span class="pts">${team.score}</span>`;
+                listEl.appendChild(li);
+            });
+        }
+
+        function addPoint(teamNum) {
+            teamsData[teamNum-1].score++;
+            document.getElementById(`score${teamNum}`).innerText = teamsData[teamNum-1].score;
+            updateLeaderboard();
+        }
+
+        function removePoint(teamNum) {
+            teamsData[teamNum-1].score = Math.max(0, teamsData[teamNum-1].score - 1);
+            document.getElementById(`score${teamNum}`).innerText = teamsData[teamNum-1].score;
+            updateLeaderboard();
+        }
+
+        // ---- Логика Подиума и Конфетти ----
+        function showPodium() {
+            document.getElementById('game-container').style.display = 'none';
+            document.getElementById('podium-screen').style.display = 'flex';
+
+            let sorted = [...teamsData].sort((a, b) => b.score - a.score);
+
+            // Назначаем данные для подиума
+            document.getElementById('podium-1-name').innerText = sorted[0].name;
+            document.getElementById('podium-1-score').innerText = sorted[0].score + ' очков';
+
+            document.getElementById('podium-2-name').innerText = sorted[1].name;
+            document.getElementById('podium-2-score').innerText = sorted[1].score + ' очков';
+
+            document.getElementById('podium-3-name').innerText = sorted[2].name;
+            document.getElementById('podium-3-score').innerText = sorted[2].score + ' очков';
+
+            createConfetti();
+        }
+
+        function createConfetti() {
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4CAF50', '#8BC34A', '#CDDC39', '#FFEB3B', '#FFC107', '#FF9800', '#FF5722'];
+            for (let i = 0; i < 150; i++) {
+                let confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                confetti.style.animationDuration = Math.random() * 2 + 3 + 's';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                document.body.appendChild(confetti);
+            }
+        }
+
+        // Логика перехвата кнопок
+        document.addEventListener('keydown', function(event) {
+            if (isBuzzed || currentQIndex >= questions.length || document.getElementById('podium-screen').style.display === 'flex') return; 
+
+            let buzzedTeam = null;
+
+            if (event.key === '1') buzzedTeam = 1;
+            if (event.key === '2') buzzedTeam = 2;
+            if (event.key === '3') buzzedTeam = 3;
+            if (event.key === '4') buzzedTeam = 4;
+
+            if (buzzedTeam) {
+                isBuzzed = true;
+                
+                buzzSound.currentTime = 0;
+                buzzSound.play();
+                
+                document.getElementById(`team${buzzedTeam}`).classList.add('buzzed');
+                
+                let teamName = teamsData[buzzedTeam-1].name;
+                statusEl.innerText = `🎤 ${teamName}! 🎤`;
+                statusEl.style.background = "rgba(0, 255, 136, 0.4)";
+                statusEl.style.color = "#ffffff";
+            }
+        });
+
+    </script>
+</body>
+</html>
